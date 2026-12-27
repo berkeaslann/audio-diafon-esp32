@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1224">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Diafon">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Diafon</title>
+<style>
+:root{--bg:#0b1224;--card:#141d33;--border:#24304d;--fg:#eef2fb;--muted:#93a0bd;--blue:#4a7dff;--green:#22b573;--red:#f0716a;--yellow:#f2b84b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);
+ padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+main{max-width:460px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:28px;letter-spacing:-.02em;margin:0}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.status i{width:9px;height:9px;border-radius:50%;background:var(--red)}
+.status.good i{background:var(--green)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px}
+#stage{display:flex;flex-direction:column;gap:18px;transition:background .25s,border-color .25s}
+#stage h2{font-size:26px;line-height:1.2;letter-spacing:-.01em;margin:0}
+#stage p{margin:4px 0 0;color:var(--muted)}
+#stage.ringing{background:#17306d;border-color:var(--blue)}
+#stage.ringing p{color:#c4d2f7}
+#stage.ringing h2::before{content:"";display:inline-block;width:13px;height:13px;margin-right:12px;border-radius:50%;background:#fff;vertical-align:.1em;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.7);opacity:.45}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+button{font:inherit;font-weight:600;color:var(--fg);border:0;border-radius:16px;min-height:56px;padding:14px 18px;background:#22304f;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible,input:focus-visible{outline:3px solid #9db9ff;outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+#door{position:relative;overflow:hidden;width:100%;min-height:76px;font-size:20px;background:#167a50;color:#fff}
+#door b{position:relative;font-weight:700}
+#door::before{content:"";position:absolute;inset:0;background:#29c783;transform:scaleX(var(--fill,0));transform-origin:left}
+#stage.ringing #door{min-height:92px;font-size:24px;background:var(--green)}
+.pair-row{display:flex;gap:12px}.pair-row button{flex:1}
+#stage.ringing .pair-row button{background:rgba(255,255,255,.14)}
+#stage.ringing.security #answer{flex:2;min-height:92px;font-size:24px;background:var(--green)}
+#conversation{display:flex;flex-direction:column;gap:12px}
+#waiting{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--border);padding-top:18px}
+#waiting p{display:flex;justify-content:space-between;gap:12px;margin:0;color:var(--fg)}#waiting b{font-variant-numeric:tabular-nums;color:#6fe0ae}
+.level{height:8px;border-radius:4px;background:#0e1629;overflow:hidden}
+.level i{display:block;height:100%;width:100%;background:var(--green);transform:scaleX(var(--s,0));transform-origin:left;transition:transform .08s linear}
+#talk{min-height:112px;font-size:22px;background:var(--blue);color:#fff;touch-action:none}
+#talk.active{background:#d9483f}
+#talk.active+.level i,#conversation.talking .level i{background:#ff9c94}
+#message{min-height:1.45em;margin:0;text-align:center;color:var(--muted);font-size:15px}
+#message.good{color:#6fe0ae}#message.bad{color:#ffa39d}
+h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--muted)}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-top:1px solid var(--border)}
+li:first-child{border-top:0}
+li span{color:var(--muted);font-size:14px}
+li time{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;text-align:right}
+li .missed{color:var(--red)}li .opened{color:#6fe0ae}li .handled{color:var(--yellow)}
+footer{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:14px}
+footer button{min-height:44px;padding:8px 14px;font-size:14px;border-radius:12px}
+.code{font-size:44px;font-weight:700;letter-spacing:.14em;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0}
+label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
+input{width:100%;font:inherit;font-size:20px;color:var(--fg);background:#0e1629;border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:16px}
+form button{width:100%;background:var(--blue)}
+dialog{color:var(--fg);background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;max-width:min(400px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(3,7,18,.7)}
+dialog p{color:var(--muted);margin:0 0 12px}dialog button{width:100%}
+</style>
+</head>
+<body>
+<main id="app" hidden>
+  <header><h1>Diafon</h1><span class="status" id="status"><i></i><span>Bağlanıyor</span></span></header>
+  <section class="card" id="stage" aria-live="assertive">
+    <div><h2 id="title">Kapı sakin</h2><p id="subtitle"></p></div>
+    <button id="door"><b>Kapıyı aç</b></button>
+    <div class="pair-row"><button id="answer">Dışarıyı dinle</button><button id="handling" hidden>Ben bakıyorum</button><button id="auto-open">Zil çalınca aç</button></div>
+    <div id="waiting" hidden><p>Zil çalınca kapı bir kez açılacak <b id="time-left"></b></p><div class="pair-row"><button id="extend">+10 dk</button><button id="cancel">İptal</button></div></div>
+    <div id="conversation" hidden>
+      <button id="talk">Basılı tut, konuş</button>
+      <div class="level" aria-hidden="true"><i id="level"></i></div>
+      <button id="end">Kapat</button>
+    </div>
+    <p id="message" role="status"></p>
+  </section>
+  <section class="card"><h3>Son olaylar</h3><ul id="history"></ul></section>
+  <footer><span id="device"></span><button id="add">Cihaz ekle</button></footer>
+</main>
+
+<main id="setup" hidden>
+  <h1>Diafon</h1>
+  <form class="card" id="pair">
+    <p style="margin:0 0 18px;color:var(--muted)">Eşleşmiş bir cihazda "Cihaz ekle"ye bas, çıkan kodu buraya yaz.</p>
+    <label for="name">Bu cihazın adı</label>
+    <input id="name" autocomplete="off" maxlength="24" placeholder="Ali iPhone" required>
+    <label for="code">6 haneli kod</label>
+    <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+    <button>Eşleştir</button>
+    <p id="setup-message" role="alert" style="color:#ffa39d;margin:12px 0 0"></p>
+  </form>
+</main>
+
+<dialog id="code-box"><p>Yeni cihazda bu sayfayı aç ve kodu yaz. 10 dakika geçerli, bir kez kullanılır.</p><div class="code" id="new-code"></div><button id="close">Kapat</button></dialog>
+
+<dialog id="app-box"><p>Bu telefon tanınıyor. Uygulamayı açınca eşleşme kendiliğinden tamamlanır.</p><a id="app-open" style="display:block;text-align:center;background:var(--blue);color:#fff;text-decoration:none;font-weight:600;border-radius:16px;padding:16px;margin-bottom:12px">Diafon uygulamasını aç</a><div class="code" id="app-code" style="font-size:28px"></div><button id="app-close">Kapat</button></dialog>
+
+<script>
+const $ = (i) => document.getElementById(i), STORE = "diafon-key";
+let key = "", me = "", state = null, offset = 0, audio = null;
+try { key = localStorage.getItem(STORE) || ""; } catch {}
+const request = async (path, body) => {
+  const r = await fetch("/api/diafon/" + path, { method: body === undefined ? "GET" : "POST", headers: { "X-Diafon-Device": key, "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const d = await r.json().catch(() => ({})); if (r.status === 401) { showSetup(); throw new Error("401"); } return { ...d, httpStatus: r.status };
+};
+const clockTime = (t) => new Date(t).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+const dayPrefix = (t) => { const d = new Date(t), b = new Date(); const f = Math.round((new Date(b.toDateString()) - new Date(d.toDateString())) / 864e5); return f === 0 ? "" : f === 1 ? "Dün " : d.toLocaleDateString("tr-TR", { day: "numeric", month: "short" }) + " "; };
+const resultText = (c) => !c ? ["Cevaplanmadı", "missed"] : c.kind === "door" ? [c.auto ? "Zil çalınca kendiliğinden açıldı" : c.who + " açtı", "opened"] : c.kind === "intercom" ? ["Evdeki diafondan cevaplandı", "opened"] : c.kind === "answer" ? [c.who + " cevapladı", "opened"] : [c.who + " baktı", "handled"];
+let messageTimer; function showMessage(t, s = "") { $("message").textContent = t; $("message").className = s; clearTimeout(messageTimer); if (s === "good") messageTimer = setTimeout(() => showMessage(""), 6000); }
+
+function render(d) {
+  const previousCall = state?.call?.id; state = d; offset = Date.now() - d.now; const c = d.call;
+  const good = d.connected && d.powered; $("status").className = "status" + (good ? " good" : "");
+  $("status").lastElementChild.textContent = !d.connected ? "Diafon bağlı değil" : d.powered ? "Bağlı" : "Diafonun elektriği yok";
+  const ringing = c && !c.answer; $("stage").className = "card" + (ringing ? " ringing " + c.type : "");
+  if (c) {
+    $("title").textContent = c.answer ? (c.answer.kind === "door" ? (c.answer.auto ? "Zil çaldı, kapı açıldı" : c.answer.who + " kapıyı açtı") : c.answer.kind === "intercom" ? "Evdeki diafondan cevaplandı" : c.answer.who + (c.answer.kind === "answer" ? " cevapladı" : " bakıyor")) : c.type === "bell" ? "Kapı çalıyor" : "Güvenlik arıyor";
+    $("subtitle").textContent = (c.type === "bell" ? "Sokak kapısı" : "Site güvenliği") + ", " + clockTime(c.startedAt + offset) + (c.count > 1 ? ", " + c.count + " kez" : "");
+  } else { $("title").textContent = "Kapı sakin"; $("subtitle").textContent = good ? "Zil çalınca burada görünür." : "Bağlantı gelene kadar zil haberi alamam."; }
+  $("door").hidden = !!(c && (c.answer?.kind === "door" || c.type === "security")); $("door").disabled = !d.connected;
+  $("door").firstElementChild.textContent = ringing ? "Kapıyı aç" : "Basılı tut, kapıyı aç";
+  $("handling").hidden = !ringing;
+  $("auto-open").hidden = !!d.autoOpen || ringing || c?.type === "bell"; $("auto-open").disabled = !good; $("waiting").hidden = !d.autoOpen || !!(ringing && c.type === "bell"); showTimeLeft();
+  if (d.hangupAt && d.hangupAt !== lastHangup) { if (lastHangup !== null && listening) stopListening("Görüşme bitti"); } lastHangup = d.hangupAt || 0;
+  $("answer").hidden = !!listening; $("answer").disabled = !good; $("answer").textContent = ringing ? "Cevapla" : c ? "Görüşmeyi dinle" : "Dışarıyı dinle";
+  if (listening && !talking) { const o = d.talker && d.talker !== me; $("talk").disabled = !!o; $("talk").textContent = o ? d.talker + " konuşuyor" : TALK_LABEL; }
+  $("history").replaceChildren(...(d.history.length ? d.history.slice(0, 12).map((g) => {
+    const li = document.createElement("li"), [m, s] = resultText(g.answer), a = document.createElement("div"), t = document.createElement("time"), e = document.createElement("span");
+    a.textContent = g.type === "bell" ? "Kapı çaldı" + (g.count > 1 ? " (" + g.count + " kez)" : "") : g.type === "security" ? "Güvenlik aradı" : "Kapı açıldı"; t.textContent = dayPrefix(g.ts) + clockTime(g.ts); e.textContent = m; e.className = s; li.append(a, t, e); return li;
+  }) : [Object.assign(document.createElement("li"), { textContent: "Henüz bir şey yok" })]));
+  if (ringing && c.id !== previousCall) { showMessage(""); playBell(); }
+}
+// Open when the bell rings: the server opens the door for the next bell, once. Here only the countdown.
+function showTimeLeft() { const s = Math.max(0, Math.round(((state?.autoOpen?.until || 0) + offset - Date.now()) / 1000)); $("time-left").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+setInterval(showTimeLeft, 1000);
+const setAutoOpen = async (minutes) => { try { const r = await request("auto-open", { minutes }); showMessage(r.ok ? "" : r.text, "bad"); } catch { showMessage("Sunucuya ulaşamadım, tekrar dene", "bad"); } };
+// Bell sound: may play once the page has been touched (browser rule).
+function unlockAudio() { audio ??= new (window.AudioContext || window.webkitAudioContext)(); if (audio.state !== "running") audio.resume(); return audio; }
+addEventListener("pointerdown", unlockAudio);
+function playBell(n = 0) {
+  if (!audio || !state?.call || state.call.answer || n > 5) return;
+  [[0, 784], [.35, 622]].forEach(([g, f]) => { const o = audio.createOscillator(), v = audio.createGain(), t = audio.currentTime + g; o.frequency.value = f; v.gain.setValueAtTime(.35, t); v.gain.exponentialRampToValueAtTime(.001, t + .7); o.connect(v).connect(audio.destination); o.start(t); o.stop(t + .75); });
+  setTimeout(() => playBell(n + 1), 2500);
+}
+// ---- Listening and talking: 16 kHz mono. Browsers only allow the microphone on https (and localhost). ----
+const RATE = 16000, TALK_LABEL = window.isSecureContext && navigator.mediaDevices ? "Basılı tut, konuş" : "Konuşma henüz kapalı";
+let listening = null, talking = false, mic = null, lastHangup = null;
+const audioSession = (t) => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch {} };   // audible with the iPhone on silent, too
+function startListening() {
+  const ctx = unlockAudio(), L = RATE * 8; audioSession("playback");
+  const d = listening = { aborter: new AbortController(), k: new Float32Array(L), y: 0, o: 0, primed: false, peak: 0 };
+  const n = ctx.createScriptProcessor(2048, 1, 1), g = ctx.createGain(), compressor = ctx.createDynamicsCompressor(); g.gain.value = 3; d.nodes = [n, g, compressor];
+  n.onaudioprocess = (e) => {
+    const c = e.outputBuffer.getChannelData(0); let i = 0;
+    const step = RATE / ctx.sampleRate * (1 + Math.max(-.01, Math.min(.03, ((d.y - d.o) / RATE - .2) * .15)));   // the board's clock runs slightly fast, catch up slowly
+    if (!d.primed && d.y - d.o >= RATE * .15) d.primed = true;
+    if (d.y - d.o > RATE * .7) d.o = d.y - RATE * .2;          // too much delay built up: catch up
+    if (d.primed) for (; i < c.length; i++) { const k = Math.floor(d.o), f = d.o - k; if (k + 1 >= d.y) { d.primed = false; break; } const a = d.k[k % L], b = d.k[(k + 1) % L]; c[i] = talking ? 0 : a + (b - a) * f; d.o += step; }
+    c.fill(0, i);
+  };
+  n.connect(g).connect(compressor).connect(ctx.destination);
+  (async () => {
+    while (listening === d) {
+      try {
+        const r = await fetch("/api/diafon/audio", { headers: { "X-Diafon-Device": key }, signal: d.aborter.signal });
+        if (!r.ok) throw new Error(r.status); const o = r.body.getReader(); let rest = null;
+        for (;;) {
+          const { done, value } = await o.read(); if (done) break;
+          let v = value; if (rest !== null) { v = new Uint8Array(value.length + 1); v[0] = rest; v.set(value, 1); rest = null; } if (v.length & 1) { rest = v[v.length - 1]; v = v.subarray(0, -1); }
+          const g = new DataView(v.buffer, v.byteOffset, v.length); for (let i = 0; i < v.length; i += 2) { const x = g.getInt16(i, true) / 32768; d.k[d.y++ % L] = x; const m = Math.abs(x); if (m > d.peak) d.peak = m; }
+        }
+      } catch {}
+      if (listening === d) await new Promise((r) => setTimeout(r, 700));
+    }
+  })();
+  (function showLevel() { if (listening !== d) return; $("level").style.setProperty("--s", Math.min(1, Math.sqrt(talking ? mic?.peak || 0 : d.peak * 2)).toFixed(2)); d.peak *= .82; if (mic) mic.peak *= .82; setTimeout(showLevel, 80); })();
+  $("conversation").hidden = false; $("answer").hidden = true; $("talk").textContent = TALK_LABEL; $("talk").disabled = TALK_LABEL !== "Basılı tut, konuş";
+}
+function stopListening(m) {
+  const d = listening; if (!d) return; listening = null; releaseTalk(); d.aborter.abort(); d.nodes.forEach((n) => n.disconnect());
+  if (mic) { mic.stream.getTracks().forEach((t) => t.stop()); mic.nodes.forEach((n) => n.disconnect()); mic = null; }
+  audioSession("auto"); $("conversation").hidden = true; if (state) render(state); if (m) showMessage(m);
+}
+async function openMic() {
+  if (mic || TALK_LABEL !== "Basılı tut, konuş") return !!mic; const ctx = unlockAudio(); audioSession("play-and-record");
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  if (!listening) { stream.getTracks().forEach((t) => t.stop()); return false; }
+  const g = ctx.createMediaStreamSource(stream), n = ctx.createScriptProcessor(2048, 1, 1), m = mic = { stream: stream, nodes: [g, n], outgoing: [], peak: 0, position: 0, sum: 0, count: 0 };
+  n.onaudioprocess = (e) => {
+    const x = e.inputBuffer.getChannelData(0), step = RATE / ctx.sampleRate, c = []; if (!talking) { m.position = m.sum = m.count = 0; return; }
+    for (const v of x) { m.sum += v; m.count++; const a = Math.abs(v); if (a > m.peak) m.peak = a; m.position += step; if (m.position >= 1) { m.position -= 1; c.push(Math.max(-1, Math.min(1, m.sum / m.count)) * 32767); m.sum = m.count = 0; } }
+    m.outgoing.push(Int16Array.from(c));
+  };
+  g.connect(n).connect(ctx.destination); return true;
+}
+async function holdTalk(e) {
+  if (talking || !listening || $("talk").disabled) return; try { $("talk").setPointerCapture?.(e.pointerId); } catch {}
+  talking = true; $("talk").classList.add("active"); $("conversation").classList.add("talking"); $("talk").textContent = "Konuş, bitince bırak"; showMessage("");
+  try { if (!(await openMic())) throw 0; } catch { releaseTalk(); return showMessage("Mikrofona izin vermen gerekiyor", "bad"); }
+  mic.outgoing.length = 0;
+  for (;;) {                                                  // send the chunks in order
+    const done = !talking; if (!done && (mic?.outgoing.reduce((t, x) => t + x.length, 0) || 0) < RATE * .06) { await new Promise((r) => setTimeout(r, 15)); continue; } const p = mic?.outgoing.splice(0) || [];
+    const v = new Int16Array(p.reduce((t, x) => t + x.length, 0)); let i = 0; for (const x of p) { v.set(x, i); i += x.length; }
+    try { const r = await fetch("/api/diafon/talk" + (done ? "?last=1" : ""), { method: "POST", headers: { "X-Diafon-Device": key, "Content-Type": "application/octet-stream" }, body: v }); if (!r.ok) { const d = await r.json().catch(() => ({})); releaseTalk(); showMessage(d.text || "Ses gitmedi, tekrar dene", "bad"); break; } }
+    catch { releaseTalk(); showMessage("Ses gitmedi, tekrar dene", "bad"); break; }
+    if (done) break;
+  }
+}
+function releaseTalk() { if (!talking) return; talking = false; $("talk").classList.remove("active"); $("conversation").classList.remove("talking"); $("talk").textContent = TALK_LABEL; }
+$("talk").addEventListener("pointerdown", holdTalk); for (const o of ["pointerup", "pointercancel", "lostpointercapture"]) $("talk").addEventListener(o, releaseTalk);
+$("talk").addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); holdTalk(e); } }); $("talk").addEventListener("keyup", releaseTalk);
+$("talk").addEventListener("contextmenu", (e) => e.preventDefault());
+$("answer").onclick = async () => {
+  if (listening) return; startListening(); openMic().catch(() => {}); showMessage("Hat açılıyor...");
+  try { const r = await request("answer", {}); if (!r.ok) return stopListening(), showMessage(r.text, "bad"); showMessage("Duyuyorsun, konuşmak için düğmeyi basılı tut"); if (TALK_LABEL !== "Basılı tut, konuş") showMessage("Karşıyı duyuyorsun"); } catch { stopListening(); showMessage("Sunucuya ulaşamadım, tekrar dene", "bad"); }
+};
+$("end").onclick = () => stopListening("");
+let opening = false;
+async function openDoor() {
+  if (opening) return; opening = true; $("door").disabled = true; showMessage("Açılıyor...");
+  try { const r = await request("door", {}); showMessage(r.text || "Olmadı, tekrar dene", r.ok ? "good" : "bad"); } catch { showMessage("Sunucuya ulaşamadım, tekrar dene", "bad"); }
+  opening = false; $("door").disabled = !state?.connected;
+}
+// One tap while ringing; otherwise hold for 0.8 s so the door is not opened by accident.
+let pressedAt = 0, frameId = 0;
+const release = () => { pressedAt = 0; cancelAnimationFrame(frameId); $("door").style.setProperty("--fill", 0); };
+const isRinging = () => state?.call && !state.call.answer;
+const hold = () => { if (isRinging() || $("door").disabled || pressedAt) return; pressedAt = performance.now(); (function d() { if (!pressedAt) return; const o = Math.min(1, (performance.now() - pressedAt) / 800); $("door").style.setProperty("--fill", o); if (o >= 1) { release(); openDoor(); } else frameId = requestAnimationFrame(d); })(); };
+$("door").addEventListener("pointerdown", hold); for (const o of ["pointerup", "pointerleave", "pointercancel"]) $("door").addEventListener(o, release);
+$("door").addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) hold(); }); $("door").addEventListener("keyup", release);
+$("door").addEventListener("contextmenu", (e) => e.preventDefault());
+$("door").addEventListener("click", () => { if (isRinging()) openDoor(); });
+$("handling").onclick = () => request("handling", {}).catch(() => showMessage("Sunucuya ulaşamadım", "bad"));
+$("auto-open").onclick = $("extend").onclick = () => setAutoOpen(10); $("cancel").onclick = () => setAutoOpen(0);
+$("add").onclick = async () => { try { const r = await request("code", {}); $("new-code").textContent = r.code; $("code-box").showModal(); } catch { showMessage("Kod alamadım", "bad"); } };
+$("app-close").onclick = () => $("app-box").close();
+$("close").onclick = () => $("code-box").close();
+
+let streamNo = 0;
+async function stream() {
+  const no = ++streamNo;
+  while (no === streamNo && key) {
+    const aborter = new AbortController(); let watchdog; const feed = () => { clearTimeout(watchdog); watchdog = setTimeout(() => aborter.abort(), 40000); };
+    try {
+      feed(); const r = await fetch("/api/diafon/stream", { headers: { "X-Diafon-Device": key }, signal: aborter.signal });
+      if (r.status === 401) return showSetup(); const o = r.body.getReader(), decoder = new TextDecoder(); let b = "";
+      for (;;) { const { done, value } = await o.read(); if (done) break; feed(); b += decoder.decode(value, { stream: true }); let i; while ((i = b.indexOf("\n\n")) >= 0) { const p = b.slice(0, i); b = b.slice(i + 2); if (p.startsWith("data: ")) render(JSON.parse(p.slice(6))); } }
+    } catch {}
+    clearTimeout(watchdog); if (no !== streamNo) return; $("status").className = "status"; $("status").lastElementChild.textContent = "Yeniden bağlanıyor"; await new Promise((r) => setTimeout(r, 1500));
+  }
+}
+// Safari brings an old tab to the front without loading it again: start over if there is a new # part or a new key saved by another tab
+addEventListener("hashchange", () => { if (location.hash.length > 1) location.reload(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  let stored = ""; try { stored = localStorage.getItem(STORE) || ""; } catch {}
+  if (stored && stored !== key) location.reload(); else if (key) stream();
+});
+function showSetup() { streamNo++; $("app").hidden = true; $("setup").hidden = false; }
+async function start() {
+  try { const r = await request("me"); me = r.name; } catch (e) { if (e.message === "401") return; }
+  $("device").textContent = me ? "Bu cihaz: " + me : ""; $("setup").hidden = true; $("app").hidden = false; stream();
+  if (location.hash === "#app" && me) {                 // "Get the code from Safari" in the iPhone app
+    history.replaceState(null, "", location.pathname);
+    try { const r = await request("code", {}); $("app-code").textContent = r.code; $("app-open").href = "diafon://pair?code=" + r.code + "&name=" + encodeURIComponent(me); $("app-box").showModal(); } catch { showMessage("Kod alamadım", "bad"); }
+  }
+}
+$("pair").onsubmit = async (e) => {
+  e.preventDefault(); $("setup-message").textContent = "";
+  try { const r = await fetch("/api/diafon/pair", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: $("name").value, code: $("code").value }) }); const d = await r.json(); if (!d.ok) return void ($("setup-message").textContent = d.text); key = d.key; try { localStorage.setItem(STORE, key); } catch {} start(); }
+  catch { $("setup-message").textContent = "Sunucuya ulaşamadım. Evin Wi-Fi'sinde ya da Tailscale'de misin?"; }
+};
+// Setup link: #code=123456&name=Ali%20iPhone (this part never reaches the server)
+const p = new URLSearchParams(location.hash.slice(1)); if (p.get("code")) { $("code").value = p.get("code"); $("name").value = p.get("name") || ""; history.replaceState(null, "", location.pathname); }
+key ? start() : showSetup();
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# secrets and settings of your own home
+config.h
+server/data/
+.env
+*.p8
+*.p12
+*.key
+*.cer
+*.pem
+*.mobileprovision
+ios/Config/Local.xcconfig
+ios/scripts/local.sh
+
+# recordings contain voices
+recordings/
+
+# build output
+node_modules/
+build/
+*.ipa
+__pycache__/
+xcuserdata/
+*.xcuserstate
+ios/screenshots/
+.DS_Store

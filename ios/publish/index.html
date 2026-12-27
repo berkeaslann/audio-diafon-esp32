@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#eef1ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1211" media="(prefers-color-scheme: dark)">
+<title>Diafon</title>
+<link rel="icon" href="icon-small.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{--bg:#eef1ef;--fg:#12201c;--muted:#5b6a65;--door:#1f6655;--border:#d5ddd9}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1211;--fg:#eef3f1;--muted:#94a39e;--door:#2c8470;--border:#22302c}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--fg);font:17px/1.45 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:430px;margin:0 auto;padding:max(56px,env(safe-area-inset-top)) 24px 40px}
+.icon{display:block;width:112px;height:112px;border-radius:25px;margin:0 auto 20px}
+h1{font-size:34px;line-height:1.15;letter-spacing:-.02em;text-align:center;margin:0}
+.subtitle{text-align:center;color:var(--muted);margin:6px 0 28px}
+.install{display:block;background:var(--door);color:#fff;text-align:center;text-decoration:none;font-weight:600;font-size:18px;padding:18px;border-radius:99px}
+.install:active{opacity:.8}
+ol{list-style:none;counter-reset:a;margin:34px 0 0;padding:0}
+li{counter-increment:a;display:grid;grid-template-columns:28px 1fr;gap:12px;padding:15px 0;border-top:1px solid var(--border)}
+li:before{content:counter(a);color:var(--door);font-weight:700;font-size:20px;line-height:1.25;font-variant-numeric:tabular-nums}
+b{font-weight:600}
+.note{color:var(--muted);font-size:14px;border-top:1px solid var(--border);padding-top:16px;margin:0}
+</style>
+</head>
+<body>
+<main>
+<img class="icon" src="icon.png" alt="">
+<h1>Diafon</h1>
+<p class="subtitle">Sürüm 1.4, iOS 18 ve üstü</p>
+<a class="install" id="install" href="itms-services://?action=download-manifest&amp;url=__PUBLISH_URL__/manifest.plist">Yükle</a>
+<ol>
+<li><span><b>Yükle</b>'ye dokun ve onayla. Uygulama ana ekrana iner.</span></li>
+<li><span>Uygulamayı aç, yerel ağ iznine <b>İzin Ver</b> de ve 6 haneli kodla eşleştir.</span></li>
+<li><span>Bildirim ve mikrofon izinlerini ver. <b>Ayarlar</b>'dan zili ve güvenlik aramasını deneyebilirsin, kapı açılmaz.</span></li>
+</ol>
+<p class="note">Yalnız kayıtlı cihazlara kurulur. Geliştirici Modu istenirse: iPhone Ayarları, Gizlilik ve Güvenlik, Geliştirici Modu.</p>
+</main>
+<script>
+if (!/iPhone|iPad|Macintosh/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints < 2)) {
+  const y = document.getElementById("install"); y.textContent = "Bu sayfayı iPhone'da Safari ile aç"; y.removeAttribute("href"); y.style.opacity = .6;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+// Shared settings. Put your own values in Local.xcconfig, not here (copy Local.example.xcconfig). That file is not in git.
+DIAFON_BUNDLE_ID = com.example.diafon
+DIAFON_WIDGET_BUNDLE_ID = $(DIAFON_BUNDLE_ID).widget
+DIAFON_HOST = diafon.example.com
+DEVELOPMENT_TEAM =
+#include? "Local.xcconfig"

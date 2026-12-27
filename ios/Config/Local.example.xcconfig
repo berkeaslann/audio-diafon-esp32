@@ -1,0 +1,9 @@
+// Copy to Local.xcconfig and fill in.
+// App ID you created in your Apple developer account.
+DIAFON_BUNDLE_ID = com.example.diafon
+// App ID of the lock screen card. Must start with the app's own ID.
+DIAFON_WIDGET_BUNDLE_ID = $(DIAFON_BUNDLE_ID).widget
+// The server's https address without https:// in front (in xcconfig // starts a comment).
+DIAFON_HOST = diafon.example.com
+// Your Apple team ID (10 characters).
+DEVELOPMENT_TEAM = TEAM123456

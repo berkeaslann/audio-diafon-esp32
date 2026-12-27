@@ -1,0 +1,16 @@
+{
+  "name": "audio-diafon-server",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Audio Bus Plus intercom server: line messages, notifications, audio",
+  "main": "diafon.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "setup": "node setup.js",
+    "pair": "node pair-code.js",
+    "test": "node test/server.test.js && node test/app.test.js"
+  },
+  "dependencies": { "axios": "^1.13.2", "express": "^4.21.2" }
+}

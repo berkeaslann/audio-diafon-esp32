@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>DiafonHost</key><string>$(DIAFON_HOST)</string>
+	<key>DiafonBundleId</key><string>$(DIAFON_BUNDLE_ID)</string>
+	<key>CFBundleURLTypes</key>
+	<array><dict>
+		<key>CFBundleURLName</key><string>$(DIAFON_BUNDLE_ID)</string>
+		<key>CFBundleURLSchemes</key><array><string>diafon</string></array>
+	</dict></array>
+	<key>UIBackgroundModes</key>
+	<array><string>audio</string><string>voip</string><string>remote-notification</string></array>
+	<key>NSSupportsLiveActivities</key><true/>
+	<key>NSSupportsLiveActivitiesFrequentUpdates</key><true/>
+	<key>ITSAppUsesNonExemptEncryption</key><false/>
+</dict>
+</plist>
