@@ -1,3 +1,5 @@
+[English](../guide/5-first-test.md) | **Türkçe**
+
 # 5. İlk deneme
 
 ## Daire kodunu bul

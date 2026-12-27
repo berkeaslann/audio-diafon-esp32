@@ -1,3 +1,5 @@
+[English](../guide/2-server.md) | **Türkçe**
+
 # 2. Sunucu
 
 Sunucu, ESP32 ile telefonlar arasındaki beyindir. Node.js 20 ya da üstü yeter.

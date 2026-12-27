@@ -1,3 +1,5 @@
+[English](../guide/1-parts-and-safety.md) | **Türkçe**
+
 # 1. Malzemeler ve güvenlik
 
 ## Malzemeler

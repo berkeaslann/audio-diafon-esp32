@@ -1,3 +1,5 @@
+[English](../guide/3-firmware.md) | **Türkçe**
+
 # 3. Kart yazılımı
 
 **Bunu lehimden önce yap.** ESP32 şu an diafona bağlı değil, bilgisayara USB ile takman güvenli.

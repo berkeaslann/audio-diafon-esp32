@@ -35,7 +35,7 @@ module.exports = function diafon(app, { haUrl, haToken, winUrl, dataDir, kioskIp
   // devices: whatever opened the page or the app. recipients: phones notified through the HA app (name must match the device name).
   let devices = readJson("devices.json", []);
   const settings = { recipients: [], notifyOffline: false, panel: "1=1", security: "900", logAllMessages: false, ...readJson("settings.json", {}) };
-  if (!/^\d+$/.test(settings.flat || "")) throw new Error(`Diafon: ${dataFile("settings.json")} içinde "flat" yok (örnek: "flat": "212"). Olmadan zil algılanmaz.`);
+  if (!/^\d+$/.test(settings.flat || "")) throw new Error(`Diafon: "flat" is missing in ${dataFile("settings.json")} (example: "flat": "212"). Without it the bell is not recognised.`);
   kioskIp ??= settings.kioskIp;
   // Line messages read "to + from + action", followed by AUDIOAS and a checksum.
   const LINE = { bell: `${settings.flat}${settings.panel}1AUDIO`, security: `${settings.flat}${settings.security}2AUDIO`, talk: `${settings.panel}${settings.flat}3AUDIO`, door: `${settings.panel}${settings.flat}4AUDIO`, hangup: `C${settings.flat}` };

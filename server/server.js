@@ -1,4 +1,4 @@
-// Standalone intercom server. To plug into an existing Express app, diafon.js alone is enough (rehber/2-sunucu.md).
+// Standalone intercom server. To plug into an existing Express app, diafon.js alone is enough (guide/2-server.md).
 const path = require("path"), express = require("express");
 const env = process.env, port = +env.PORT || 3000;
 const app = express();

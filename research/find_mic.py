@@ -33,10 +33,10 @@ def check():
 
 
 threading.Thread(target=read_stream, daemon=True).start(); t0 = in_air_since = time.time(); touches = []; touching = ready = False; seen = set()
-print("saat idle pullup swing(orta mV, tepe mV)", flush=True)
+print("time idle pullup swing(mean mV, peak mV)", flush=True)
 while time.time() - t0 < limit:
     try: c = check()
-    except Exception as e: print(time.strftime("%H:%M:%S"), "kart yok", type(e).__name__, flush=True); time.sleep(1); continue
+    except Exception as e: print(time.strftime("%H:%M:%S"), "no board", type(e).__name__, flush=True); time.sleep(1); continue
     after = time.time() + 0.25; time.sleep(1.1)
     with lock: s = [x for t, x in frames if t > after]; frames.clear()
     raw.extend(s); s = [x * LSB for x in s if abs(x.mean() * LSB - c["idle"]) < 120]          # pieces where contact was lost do not count
@@ -45,7 +45,7 @@ while time.time() - t0 < limit:
     try: powered = json.loads(urllib.request.urlopen(f"http://{IP}/state", timeout=3).read())["talk"] == 1   # does the intercom have power
     except Exception: powered = False
     if not contact: ready = True
-    print(time.strftime("%H:%M:%S"), c["idle"], c["pullup"], swing, "TEMAS" if contact else "", "" if powered else "(diafon kapalı)", flush=True)
+    print(time.strftime("%H:%M:%S"), c["idle"], c["pullup"], swing, "CONTACT" if contact else "", "" if powered else "(intercom off)", flush=True)
     if contact and ready and powered:
         if not touching: touches.append(0); touching = True
         touches[-1] += 1; in_air_since = time.time(); seen.add("live" if c["idle"] > 300 else "gnd")
@@ -54,4 +54,4 @@ while time.time() - t0 < limit:
         if sum(touches) >= 10 and len(seen) == 2 and time.time() - in_air_since > 12: break
 stopped = True
 if raw: np.save(os.path.join(RECORDINGS, time.strftime("mic-%Y%m%d-%H%M%S.npy")), np.concatenate(raw).astype(np.uint8))
-print("temaslar (ölçüm sayısı):", touches, flush=True)
+print("contacts (number of readings):", touches, flush=True)

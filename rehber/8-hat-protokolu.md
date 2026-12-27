@@ -1,3 +1,5 @@
+[English](../guide/8-line-protocol.md) | **Türkçe**
+
 # 8. Hat protokolü ve arayüzler
 
 ## Soket

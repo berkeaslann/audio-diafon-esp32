@@ -1,91 +1,96 @@
-# Audio Bus Plus diafonu ESP32 ile akıllandırma
+**English** | [Türkçe](README.tr.md)
 
-> **English summary:** Makes an *Audio Elektronik Bus Plus* apartment intercom (indoor unit 001180 / GD-18, board `AUDIO A513_R8`, common in Türkiye) smart with an ESP32-S3 and about a dozen resistors. The ESP32 reads the intercom's 1200 baud data line, so it knows the difference between the street door bell and a call from the site's security desk. You get notifications, open the door, listen and talk from a web page or from an iPhone app (Live Activity on the lock screen, CallKit call screen). It runs on a USB adapter or on the intercom's own 24 V line. The guide is in Turkish; the wiring pictures in [`rehber/resim`](rehber/resim) are readable without it. The line protocol is in [`rehber/8-hat-protokolu.md`](rehber/8-hat-protokolu.md).
+# Smart Audio Bus Plus intercom with an ESP32
 
-Apartmandaki diafonu değiştirmeden telefona bağlar: zil çalınca haberin olur, kapıyı telefondan açarsın, kapıdakiyle ve güvenlikle konuşursun. İnternette bir hesap ya da aylık ücret yok, her şey evindeki bir bilgisayarda çalışır.
+Connects the intercom in your flat to your phone without replacing it: you know when the bell rings, you open the door from your phone, and you talk to the person at the door or to the security desk. No online account and no monthly fee, everything runs on a computer in your home.
 
-![Kilit ekranı kartı, zil, güvenlik araması, görüşme ve ana ekran](rehber/resim/uygulama.jpg)
+*Audio Elektronik* is a Turkish brand and its **Bus Plus** intercoms are common in apartment blocks in Türkiye ("diafon" is Turkish for intercom).
 
-## Ne yapıyor
+![Lock screen card, door bell, security call, conversation and home screen](rehber/resim/uygulama.jpg)
 
-- **Zil çalınca** telefonuna haber verir. Kapıyı kilit ekranından açarsın.
-- **Site güvenliği arayınca** telefon gerçek arama gibi çalar. Basılı tutup konuşursun, bırakınca karşıyı duyarsın.
-- **Zil çalınca aç:** misafir ya da kurye beklerken bir kez bas, 10 dakika içinde çalan ilk zilde kapı kendiliğinden açılır.
-- **Tek dokunuşla kapı:** Denetim Merkezi'nden, kilit ekranından, Eylem düğmesinden ya da Siri'ye söyleyerek.
-- **Zille güvenliği birbirinden ayırır**, çünkü melodiye değil hattaki mesaja bakar.
-- **Kapının açıldığını gerçekten görür:** "açıldı" yazısı, diafonun kendi mesajı hattan geçince çıkar.
-- **Diafon eskisi gibi çalışmaya devam eder.** ESP32 ölse de tuşlar, zil ve ekran etkilenmez.
+> The app, the web page and the notifications are in Turkish for now. This guide gives the English meaning next to every button it mentions.
 
-## Bana uyar mı
+## What it does
 
-**Diafonun:** Audio **Bus Plus**, etiketi **001180** ya da GD-18, kartının üstünde **A513_R8** yazıyor. Rehber bu üniteyle yazıldı ve denendi. Kartında başka bir yazı varsa lehim noktaları değişebilir: [Başka model](#başka-model) bölümüne bak.
+- **Tells your phone when the bell rings.** You open the door from the lock screen.
+- **Rings like a real phone call when the security desk calls.** Hold to talk, let go to listen.
+- **Open when the bell rings:** press once when you expect a guest or a courier. The door opens by itself at the first ring within 10 minutes.
+- **One-tap door:** from Control Center, the lock screen, the Action button, or by asking Siri.
+- **Knows the door bell from the security desk,** because it reads the message on the line instead of listening for a melody.
+- **Really sees the door open:** "opened" appears only after the intercom's own message has passed on the line.
+- **The intercom keeps working as before.** If the ESP32 dies, the buttons, the bell and the screen are not affected.
 
-**Gerekenler:** bir ESP32-S3 kartı, birkaç direnç, havya, multimetre ve evde sürekli açık bir bilgisayar (Raspberry Pi, mini PC, NAS). Tam liste [1. bölümde](rehber/1-malzemeler-ve-guvenlik.md).
+## Will it fit mine
 
-**Telefonun:**
+**Your intercom:** Audio **Bus Plus**, labelled **001180** or GD-18, with **A513_R8** printed on the board. The guide was written and tested on this unit. If your board says something else, the solder points may be different: see [Other models](#other-models).
 
-| | Ne yapar | Ne ister |
+**You need:** an ESP32-S3 board, about a dozen resistors, a soldering iron, a multimeter, and a computer that is always on (Raspberry Pi, mini PC, NAS). The full list is in [chapter 1](guide/1-parts-and-safety.md).
+
+**Your phone:**
+
+| | What it does | What it needs |
 |---|---|---|
-| Web sayfası | Kapıyı açar, dinler, konuşur. Bilgisayarda da açılır | Yalnız tarayıcı |
-| Home Assistant uygulaması | Sayfa kapalıyken düğmeli bildirim | Kurulu bir Home Assistant |
-| Bu depodaki iPhone uygulaması | Kilit ekranı kartı, arama ekranı, Siri, ekran kapalıyken konuşma | iOS 18, Mac ve ücretli Apple Developer hesabı |
+| Web page | Opens the door, listens, talks. Works on a computer too | Just a browser |
+| Home Assistant app | Notification with buttons while the page is closed | A running Home Assistant |
+| The iPhone app in this repository | Lock screen card, call screen, Siri, talking with the screen off | iOS 18, a Mac and a paid Apple Developer account |
 
-## Nasıl bağlı
+## How it is wired
 
-![Bütün kablolar](rehber/resim/baglanti.svg)
+![All wires](guide/images/wiring.svg)
 
 ```mermaid
 flowchart LR
-  D[Diafon kartı] <-->|6 kablo| E[ESP32-S3]
-  E -->|hat mesajları, HTTP| S[Sunucu, Node.js]
-  S -->|tuşa bas| E
-  E <-->|ses, TCP 3334| S
-  S <-->|https| W[Web sayfası]
-  S <-->|https, APNs| I[iPhone uygulaması]
-  S -.->|isteğe bağlı| K[Home Assistant, bilgisayar bildirimi]
+  D[Intercom board] <-->|6 wires| E[ESP32-S3]
+  E -->|line messages, HTTP| S[Server, Node.js]
+  S -->|press a button| E
+  E <-->|audio, TCP 3334| S
+  S <-->|https| W[Web page]
+  S <-->|https, APNs| I[iPhone app]
+  S -.->|optional| K[Home Assistant, PC notification]
 ```
 
-ESP32'nin elektriği **prizden** (USB telefon adaptörü) ya da **diafonun kendi 24 V hattından** (voltaj düşürücü) gelir. İkisi de [9. bölümde](rehber/9-kalici-besleme.md).
+The ESP32 is powered **from a wall socket** (USB phone charger) or **from the intercom's own 24 V line** (step-down converter). Both are in [chapter 9](guide/9-permanent-power.md).
 
-## Rehber, sırayla
+## The guide, in order
 
-| | Bölüm | Bitince ne olur |
+| | Chapter | What you have when it is done |
 |---|---|---|
-| 1 | [Malzemeler ve güvenlik](rehber/1-malzemeler-ve-guvenlik.md) | Her şey masada |
-| 2 | [Sunucu](rehber/2-sunucu.md) | Sayfa açılıyor, anahtarlar hazır |
-| 3 | [Kart yazılımı](rehber/3-kart-yazilimi.md) | ESP32 Wi-Fi'de, daha diafona bağlı değil |
-| 4 | [**Kablolar, adım adım**](rehber/4-kablolar.md) | Altı kablo lehimli ve ölçülmüş |
-| 5 | [İlk deneme](rehber/5-ilk-deneme.md) | Zil bildirimi geliyor, kapı açılıyor, ses geçiyor |
-| 6 | [iPhone uygulaması](rehber/6-iphone.md) | İsteğe bağlı: kilit ekranı kartı ve arama ekranı |
-| 7 | [Home Assistant, bilgisayar, duvar tableti](rehber/7-ekler.md) | İsteğe bağlı: başka ekranlara bildirim |
-| 8 | [Hat protokolü ve arayüzler](rehber/8-hat-protokolu.md) | Merak edene ve kendi yazılımını bağlayacak olana |
-| 9 | [Kalıcı besleme](rehber/9-kalici-besleme.md) | ESP32 prizden ya da diafonun hattından besleniyor |
-| | [Sorun giderme](rehber/sorun-giderme.md) | |
+| 1 | [Parts and safety](guide/1-parts-and-safety.md) | Everything is on the table |
+| 2 | [Server](guide/2-server.md) | The page opens, the keys are ready |
+| 3 | [Firmware](guide/3-firmware.md) | The ESP32 is on Wi-Fi, not connected to the intercom yet |
+| 4 | [**Wiring, step by step**](guide/4-wiring.md) | Six wires soldered and measured |
+| 5 | [First test](guide/5-first-test.md) | The bell notifies you, the door opens, sound passes |
+| 6 | [iPhone app](guide/6-iphone.md) | Optional: lock screen card and call screen |
+| 7 | [Home Assistant, computer, wall tablet](guide/7-extras.md) | Optional: notifications on other screens |
+| 8 | [Line protocol and interfaces](guide/8-line-protocol.md) | For the curious, and for connecting your own software |
+| 9 | [Permanent power](guide/9-permanent-power.md) | The ESP32 runs from a wall socket or from the intercom's line |
+| | [Troubleshooting](guide/troubleshooting.md) | |
 
-## Klasörler
+## Folders
 
-| Klasör | İçinde |
+| Folder | What is in it |
 |---|---|
-| `firmware/diafon` | ESP32-S3 yazılımı. `firmware/test`: aynı kodu bilgisayarda gerçek hat kayıtlarıyla dener |
-| `server` | Node.js sunucusu, web sayfası, denemeler |
-| `ios` | iPhone uygulaması (SwiftUI) ve yayınlama betikleri |
-| `tools` | Lehim kontrolü, kablosuz yükleme, ses kaydı |
-| `desktop`, `kiosk` | İsteğe bağlı: Windows bildirimi, duvar tableti ekranı (React) |
-| `research` | Başka model ya da kart için: hattı ham dinleme, mikrofon ucunu bulma, ilk tuş denemesi |
+| `firmware/diafon` | ESP32-S3 firmware. `firmware/test` runs the same code on a computer against real recordings of the line |
+| `server` | Node.js server, web page, tests |
+| `ios` | iPhone app (SwiftUI) and publishing scripts |
+| `tools` | Solder check, wireless upload, sound recording |
+| `desktop`, `kiosk` | Optional: Windows notification, wall tablet screen (React) |
+| `research` | For another model or board: raw line capture, finding the microphone point, first button test |
+| `guide`, `rehber` | The guide in English and in Turkish |
 
-## Başka model
+## Other models
 
-Elinde başka bir Audio ünitesi varsa `research` klasöründeki araçlar bu projede kullandığımız yolun aynısı: önce iki tuşu dene, sonra hattı kaydedip mesajlara bak. Kartının üstündeki yazıyı ve bulduğun noktaları **Issues** bölümünde paylaşırsan rehbere eklenebilir. Fotoğraf koyarken barkodu, daire kodunu ve DIP anahtarlarını kapat.
+If you have another Audio unit, the tools in the [`research`](research/README.md) folder follow the same path we took: try the two buttons first, then record the line and look at the messages. Share the text on your board and the points you found under **Issues** and they can be added to the guide. Cover the barcode, the flat code and the DIP switches in your photos.
 
-## Bilmen gerekenler
+## Good to know
 
-- Soketteki 1-8 numaralı kablolar **bütün binanın ortak hattıdır**. Kısa devre başka daireleri de etkileyebilir. Bu proje veri hattına hiçbir şey göndermez, yalnız dinler.
-- Yalnız kendi dairenin ünitesinde yap. Ünite kiralıksa ya da yönetimin malıysa önce sor.
-- Karttaki DIP anahtarları daire kodundur, dokunma.
-- Sunucuyu internete açma. Kapıyı açan bir şeydir: ev ağı ya da Tailscale gibi bir VPN yeter.
-- Ses hiçbir yere kaydedilmez. Tek istisna `tools/record_audio.py` betiğini kendin çalıştırmandır.
-- Üreticiyle bir ilgisi yoktur. Ürün adları yalnız hangi cihaz olduğunu anlatmak için geçer.
+- Wires 1 to 8 in the socket are **shared by the whole building**. A short circuit can affect other flats. This project sends nothing on the data line, it only listens.
+- Work only on the unit in your own flat. If the unit is rented or belongs to the building management, ask first.
+- The DIP switches on the board are your flat code, leave them alone.
+- Do not expose the server to the internet. It opens a door: your home network or a VPN such as Tailscale is enough.
+- Sound is not recorded anywhere. The only exception is running `tools/record_audio.py` yourself.
+- This project has no connection with the manufacturer. Product names are only used to say which device it is.
 
-## Lisans
+## Licence
 
-[MIT](LICENSE): kullan, değiştir, paylaş. Garanti verilmez, sorumluluk yapandadır.
+[MIT](LICENSE): use it, change it, share it. No warranty, you build it at your own risk.

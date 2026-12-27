@@ -110,20 +110,20 @@ static bool startLine() {
 }
 static bool lineOk = false;
 
-static const char PAGE[] PROGMEM = R"HTML(<!doctype html><html lang="tr"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Diafon testi</title>
+static const char PAGE[] PROGMEM = R"HTML(<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Intercom test</title>
 <style>body{font:18px system-ui;background:#111;color:#eee;margin:0;padding:20px;max-width:480px;margin:auto}
 button{width:100%;padding:20px;margin:8px 0;font-size:20px;border:0;border-radius:14px;background:#2563eb;color:#fff}
 button.k{background:#16a34a}button.s{background:#444}button:disabled{opacity:.4}
 .v{display:flex;gap:12px}.v div{flex:1;background:#222;border-radius:14px;padding:14px;text-align:center}
 b{display:block;font-size:24px}#m{min-height:1.5em;color:#fbbf24}</style>
-<h2>Diafon testi</h2><div class="v"><div>Konuşma<b id="t">-</b></div><div>Anahtar<b id="k">-</b></div><div>Gri (7)<b id="l">-</b></div></div>
-<p id="m"></p><button onclick="g('talk')">Görüntüyü aç</button><button class="k" onclick="g('key')">Kapıyı aç</button>
-<button class="s" onclick="g('both')">Görüntü + kapı (sırayla)</button>
+<h2>Intercom test</h2><div class="v"><div>Talk<b id="t">-</b></div><div>Key<b id="k">-</b></div><div>Grey (7)<b id="l">-</b></div></div>
+<p id="m"></p><button onclick="g('talk')">Turn on the picture</button><button class="k" onclick="g('key')">Open the door</button>
+<button class="s" onclick="g('both')">Picture + door (in order)</button>
 <script>const $=i=>document.getElementById(i);
-async function g(a){try{const r=await fetch('/press?a='+a,{method:'POST',headers:{'X-Diafon':'1'}});$('m').textContent=await r.text()}catch(e){$('m').textContent='Bağlantı yok'}}
-async function u(){try{const d=await(await fetch('/state')).json();$('t').textContent=d.talk?'tamam':'0 V';$('k').textContent=d.key?'tamam':'0 V';
-$('l').textContent=(d.line/1000).toFixed(2)+' V';document.querySelectorAll('button').forEach(b=>b.disabled=d.busy)}catch(e){$('m').textContent='Bağlantı yok'}setTimeout(u,700)}u()</script></html>)HTML";
+async function g(a){try{const r=await fetch('/press?a='+a,{method:'POST',headers:{'X-Diafon':'1'}});$('m').textContent=await r.text()}catch(e){$('m').textContent='No connection'}}
+async function u(){try{const d=await(await fetch('/state')).json();$('t').textContent=d.talk?'ok':'0 V';$('k').textContent=d.key?'ok':'0 V';
+$('l').textContent=(d.line/1000).toFixed(2)+' V';document.querySelectorAll('button').forEach(b=>b.disabled=d.busy)}catch(e){$('m').textContent='No connection'}setTimeout(u,700)}u()</script></html>)HTML";
 
 static bool allowed() {
   if (server.hasHeader("X-Diafon")) return true;

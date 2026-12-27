@@ -1,3 +1,5 @@
+[English](../guide/4-wiring.md) | **Türkçe**
+
 # 4. Kablolar, adım adım
 
 Diafon **duvardan**, ESP32 **beslemeden** çıkık. Karta arkadan bakıyoruz, **tuşlar yukarıda**.
@@ -84,7 +86,7 @@ Sonra kabloları lehimle:
 3. Kırmızı ucu sırayla resimdeki 1 ve 2 numaralı noktalara değdir. **2,4 V gösteren** sinyal ucudur, öbürü 0 V gösterir.
 4. Diafonu duvardan çıkar, kablo 6'yı 2,4 V gösteren noktaya lehimle. Mikrofon ısıya hassastır, havyayı 3 saniyeden uzun tutma.
 
-Multimetren yoksa ESP32 ile de bulunur: [research/README.md](../research/README.md).
+Multimetren yoksa ESP32 ile de bulunur: [research/README.tr.md](../research/README.tr.md).
 
 ## Adım 6: ESP32'ye tak
 
@@ -102,7 +104,7 @@ Multimetren yoksa ESP32 ile de bulunur: [research/README.md](../research/README.
 3. Bilgisayardan çalıştır:
 
 ```sh
-python tools/check.py
+python tools/check.py --tr
 ```
 
 Hiçbir tuşa basmaz, yalnız ölçer. Sağlam bir kurulumda çıktısı:

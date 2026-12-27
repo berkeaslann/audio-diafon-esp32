@@ -1,3 +1,5 @@
+[English](../guide/6-iphone.md) | **Türkçe**
+
 # 6. iPhone uygulaması
 
 Web sayfası tek başına yeter. Uygulama şunları ekler: kilit ekranında düğmeli kart, güvenlik arayınca gerçek arama ekranı, ekran kapalıyken konuşma.

@@ -1,3 +1,5 @@
+[English](../guide/7-extras.md) | **Türkçe**
+
 # 7. Home Assistant, bilgisayar, duvar tableti
 
 Hepsi isteğe bağlı, biri öbürünü gerektirmez.

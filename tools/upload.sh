@@ -1,5 +1,5 @@
 #!/bin/sh
-# Compiles the firmware and uploads it over Wi-Fi. The first upload goes over USB (rehber/3-kart-yazilimi.md).
+# Compiles the firmware and uploads it over Wi-Fi. The first upload goes over USB (guide/3-firmware.md).
 #   sh tools/upload.sh [compile]     (compile: only compiles, does not touch the board)
 # ARDUINO_CLI: path of arduino-cli, DIAFON_IP: the board's address (default diafon.local)
 set -e

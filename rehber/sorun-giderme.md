@@ -1,10 +1,12 @@
+[English](../guide/troubleshooting.md) | **Türkçe**
+
 # Sorun giderme
 
-Önce `python tools/check.py`. Çoğu sorunu tek başına söyler.
+Önce `python tools/check.py --tr`. Çoğu sorunu tek başına söyler.
 
 | Belirti | Sebep ve çözüm |
 |---|---|
-| Sunucu `"flat" yok` diyip açılmıyor | `server/data/settings.json` içine daire kodunu tırnak içinde yaz |
+| Sunucu `"flat" is missing` yazıp açılmıyor | `server/data/settings.json` içine daire kodunu tırnak içinde yaz |
 | Günlükte `ESP32 connected` yok | `config.h` içindeki `SERVER_URL` doğrudan `http://ip:3000` olmalı, https adresi değil. Anahtarlar aynı mı, bak |
 | `diafon.local` açılmıyor | Ağın bu adı taşımıyor olabilir. Modemden ESP32'nin adresini bul, `DIAFON_IP` ile ver |
 | Tuşlar 0 mV | Diafon duvarda değil ya da kablo 1 (GND) kopuk |

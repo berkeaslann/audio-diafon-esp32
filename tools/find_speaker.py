@@ -21,10 +21,10 @@ idle = []; hits = touches = 0; waiting = False; online = powered = None
 while time.time() - t0 < limit and touches < target:
     try: c = json.loads(get("/check?p=8", True)); s = json.loads(get("/state"))
     except Exception:
-        if online is not False: say("kart kapalı"); online = False
+        if online is not False: say("board off"); online = False
         time.sleep(1); continue
-    if online is not True: say("kart açık, boş okuma", c); online = True; idle = []
-    if (s["talk"] == 1) != powered: powered = s["talk"] == 1; say("diafon", "açık" if powered else "kapalı")
+    if online is not True: say("board on, idle reading", c); online = True; idle = []
+    if (s["talk"] == 1) != powered: powered = s["talk"] == 1; say("intercom", "on" if powered else "off")
     v = c["pullup"]
     if len(idle) < 4: idle.append(v); continue
     base = sorted(idle)[len(idle) // 2]; contact = v < base - 15 or c["idle"] > 40
@@ -34,10 +34,10 @@ while time.time() - t0 < limit and touches < target:
     elif powered and not waiting:
         hits += 1
         if hits >= 2:
-            touches += 1; hits = 0; waiting = True; say("TEMAS", touches, "okuma", c, "taban", base)
-            before = [json.loads(get("/state"))["spk"] for _ in range(2) if not time.sleep(0.5)]; say("tuşa basmadan (son, min, max mV)", before)
-            say("tuşa basıldı:", get("/press?a=talk", True)); start = time.time()
+            touches += 1; hits = 0; waiting = True; say("CONTACT", touches, "reading", c, "base", base)
+            before = [json.loads(get("/state"))["spk"] for _ in range(2) if not time.sleep(0.5)]; say("before the press (last, min, max mV)", before)
+            say("pressed:", get("/press?a=talk", True)); start = time.time()
             while time.time() - start < 9:
-                time.sleep(0.45); h = json.loads(get("/state"))["spk"]; say("uç", h, "hoparlörde ~V", [round(x * RATIO / 1000, 2) for x in h])
+                time.sleep(0.45); h = json.loads(get("/state"))["spk"]; say("pin", h, "at the speaker ~V", [round(x * RATIO / 1000, 2) for x in h])
     time.sleep(0.3)
-say("bitti, temas", touches)
+say("done, contacts", touches)

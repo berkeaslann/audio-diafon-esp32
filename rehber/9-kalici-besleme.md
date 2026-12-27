@@ -1,3 +1,5 @@
+[English](../guide/9-permanent-power.md) | **Türkçe**
+
 # 9. Kalıcı besleme
 
 Önce her şeyi powerbank ya da USB adaptörle çalıştır ([4](4-kablolar.md) ve [5. bölüm](5-ilk-deneme.md)). Çalıştığını gördükten sonra buradaki iki yoldan **birini** seç.
@@ -17,7 +19,7 @@
 
 1. En az 1 A veren, **iki uçlu (topraksız) fişi olan** sıradan bir 5 V USB telefon adaptörü al. Topraklı adaptör ya da bilgisayar kullanma: binanın hattını evin toprağına bağlar.
 2. Diafonu duvara tak, sonra ESP32'yi USB kabloyla adaptöre tak.
-3. `python tools/check.py` çalıştır, bütün satırlar `TAMAM` olmalı.
+3. `python tools/check.py --tr` çalıştır, bütün satırlar `TAMAM` olmalı.
 
 Dinlerken uğultu duyarsan başka bir adaptör dene.
 
@@ -75,7 +77,7 @@ Multimetre diyot (öten) kademesinde, sigorta takılı, diafon hâlâ duvardan �
 2. Multimetre DC 20 V kademesinde, düşürücünün çıkışını ölç: **4,9-5,2 V** olmalı (bizde 5,03 V). Artı ile eksinin hangi uçta olduğunu da burada gör.
 3. Diafonu duvardan çıkar. Düşürücünün 5 V'unu ESP32'nin `5V` iğnesine (bazı kartlarda `5Vin` yazar), GND'yi yanındaki `GND` iğnesine tak (USB kablo kullanıyorsan yalnız kabloyu tak).
 4. Diafonu geri tak. ESP32'nin ışığı yanar, yarım dakika içinde sunucunun günlüğünde `ESP32 connected` yazar.
-5. `python tools/check.py` çalıştır.
+5. `python tools/check.py --tr` çalıştır.
 
 > **`5V` iğnesinden beslenen ESP32'yi USB ile bilgisayara, adaptöre ya da powerbank'e takma.** İki kaynak birbirine bağlanır. Yazılımı kablosuz yükle (`sh tools/upload.sh`); USB şartsa önce diafonu duvardan çıkar ve `5V` kablosunu ayır.
 

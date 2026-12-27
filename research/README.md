@@ -1,29 +1,31 @@
-# Araştırma araçları
+**English** | [Türkçe](README.tr.md)
 
-Günlük kullanımda gerekmez. Başka bir Audio modelinde ya da multimetresiz çalışırken işe yarar. Her klasöre `firmware/diafon/config.h` dosyasının bir kopyasını koyman gerekir. İşin bitince `firmware/diafon` yazılımını geri yükle.
+# Research tools
 
-> `key-test` ve `line-capture` tuş komutlarında **anahtar sormaz**: ağındaki herkes kapıyı açabilir. Yalnız deneme sırasında çalıştır.
+Not needed for everyday use. They help with another Audio model, or when you work without a multimeter. Each sketch folder needs a copy of `firmware/diafon/config.h`. When you are done, upload the `firmware/diafon` firmware again.
 
-| Yazılım | Ne için | Yanındaki araç |
+> `key-test` and `line-capture` **do not ask for a key** before pressing a button: anyone on your network can open the door. Run them only while testing.
+
+| Firmware | What for | Tool that goes with it |
 |---|---|---|
-| `key-test` | İlk deneme: iki tuş kablosu doğru mu, telefondan bas ve gör | `http://diafon-test.local` |
-| `line-capture` | Gri hattı ham kaydetmek (40 kHz), tanımadığın bir protokolü çözmek | `record_line.py`, `decode_line.py` |
-| `probe` | Mikrofon ve hoparlör ucunu bulmak, üç hattı birden okumak | `find_mic.py` |
+| `key-test` | First test: are the two button wires right, press from your phone and see | `http://diafon-test.local` |
+| `line-capture` | Recording the grey line raw (40 kHz), to work out a protocol you do not know | `record_line.py`, `decode_line.py` |
+| `probe` | Finding the microphone and speaker points, reading all three lines at once | `find_mic.py` |
 
-`tools/find_speaker.py` (hoparlörün sesli ucunu bulur) asıl yazılımla da çalışır.
+`tools/find_speaker.py` (finds the speaker point that carries sound) works with the main firmware too.
 
-## Mikrofon ucunu multimetresiz bulmak
+## Finding the microphone point without a multimeter
 
-1. `probe` yazılımını yükle. Kablo 1, 2, 3 lehimli, kablo 6 yalnız ESP32'ye takılı, öbür ucu boşta olsun. Kablo 5'in ucunu bantla.
-2. ESP32'yi powerbank'e, diafonu duvara tak.
-3. `python research/find_mic.py 600` çalıştır.
-4. Kablo 6'nın çıplak ucunu iki noktaya sırayla 10'ar saniye değdir. Elektrik varken ucu kaydırma.
-5. `idle` sütunu yaklaşık **2400** olan nokta sinyal ucudur, öbürü 0 gösterir. Emin olmak için 2400 gösteren noktadayken diafonun mikrofon deliğine üfle: son sütun büyür.
-6. Diafonu duvardan çıkar, 2400 gösteren noktaya lehimle.
+1. Upload the `probe` firmware. Wires 1, 2 and 3 are soldered, wire 6 is plugged into the ESP32 only, with its other end free. Tape the end of wire 5.
+2. Connect the ESP32 to a power bank and put the intercom on the wall.
+3. Run `python research/find_mic.py 600`.
+4. Touch the two points with the bare end of wire 6, 10 seconds each. Do not slide the end while there is power.
+5. The point where the `idle` column is about **2400** is the signal, the other one shows 0. To be sure, blow into the intercom's microphone hole while you are on the 2400 point: the last column grows.
+6. Take the intercom off the wall and solder to the point that showed 2400.
 
-## Hattı ham kaydetmek
+## Recording the line raw
 
 ```sh
-python research/record_line.py 600                       # 10 dakika, recordings/ klasörüne
-python research/decode_line.py recordings/<dosya>.bin    # 1200 baud mesajları yazar
+python research/record_line.py 600                       # 10 minutes, into the recordings/ folder
+python research/decode_line.py recordings/<file>.bin     # prints 1200 baud messages
 ```
