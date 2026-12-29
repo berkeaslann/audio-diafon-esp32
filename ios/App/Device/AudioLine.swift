@@ -13,6 +13,7 @@ final class AudioLine: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     private let mic = Microphone()
     private var source: AVAudioSourceNode?
     private var micAttached = false
+    private var voiceProcessing = false
     private var stream: URLSession?
     private var isOpen = false
     private var sending: Task<Void, Never>?
@@ -31,10 +32,16 @@ final class AudioLine: NSObject, URLSessionDataDelegate, @unchecked Sendable {
 
     // MARK: Session
 
-    static func prepareSession() throws {
+    /// Like a real call: iOS then uses its call volume, not the one of music and videos. It needs a chat mode and voice processing together
+    /// (a chat mode alone only plays more quietly), and voice processing needs the microphone.
+    private static var asCall: Bool { !fakeMic && AVAudioApplication.shared.recordPermission == .granted }
+
+    static func prepareSession() throws { try prepareSession(asCall: asCall) }
+
+    private static func prepareSession(asCall: Bool) throws {
         let o = AVAudioSession.sharedInstance()
         if fakeMic { return try o.setCategory(.playback) }
-        try o.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothHFP])
+        try o.setCategory(.playAndRecord, mode: asCall ? .videoChat : .default, options: [.defaultToSpeaker, .allowBluetoothHFP])
         try o.setPreferredIOBufferDuration(0.02)
     }
 
@@ -61,8 +68,27 @@ final class AudioLine: NSObject, URLSessionDataDelegate, @unchecked Sendable {
 
     private func setUp() throws {
         guard !engine.isRunning else { return }
+        observer = observer ?? NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil) { [weak self] _ in
+            // Headphones were plugged in or out: the engine has stopped and the microphone format may have changed, rebuild.
+            // Voice processing also reports a change while it starts (so listen before starting); an engine that still runs is left alone.
+            self?.rebuild(onlyIfStopped: true)
+        }
+        do { try start(asCall: Self.asCall) } catch {
+            guard Self.asCall else { throw error }
+            detachMic(); engine.stop()
+            try start(asCall: false)   // the media volume is better than no sound
+        }
+    }
+
+    private func start(asCall: Bool) throws {
+        let format = AVAudioFormat(standardFormatWithSampleRate: Self.rate, channels: 1)!
+        if !Self.fakeMic, AVAudioSession.sharedInstance().mode != (asCall ? .videoChat : .default) { try Self.prepareSession(asCall: asCall) }
+        if asCall != voiceProcessing {   // before anything is connected: it replaces the engine's input and output
+            try engine.inputNode.setVoiceProcessingEnabled(asCall)
+            voiceProcessing = asCall
+            engine.connect(engine.mainMixerNode, to: engine.outputNode, format: asCall ? format : nil)
+        }
         if source == nil {
-            let format = AVAudioFormat(standardFormatWithSampleRate: Self.rate, channels: 1)!
             let k = AVAudioSourceNode(format: format) { [ring] _, _, count, list in
                 let l = UnsafeMutableAudioBufferListPointer(list)
                 if let p = l.first?.mData?.assumingMemoryBound(to: Float.self) { ring.read(p, Int(count)) }
@@ -75,15 +101,11 @@ final class AudioLine: NSObject, URLSessionDataDelegate, @unchecked Sendable {
         if Self.fakeMic || AVAudioApplication.shared.recordPermission == .granted { attachMic() }
         engine.prepare()
         try engine.start()
-        observer = observer ?? NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil) { [weak self] _ in
-            // Headphones were plugged in or out: the microphone format may have changed, rebuild.
-            self?.rebuild()
-        }
     }
 
-    func rebuild() {
+    func rebuild(onlyIfStopped: Bool = false) {
         queue.async { [weak self] in
-            guard let self, self.isOpen else { return }
+            guard let self, self.isOpen, !(onlyIfStopped && self.engine.isRunning) else { return }
             self.detachMic(); self.engine.stop(); try? self.setUp()
         }
     }

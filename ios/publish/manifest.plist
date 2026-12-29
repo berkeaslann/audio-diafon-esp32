@@ -14,7 +14,7 @@
 			<key>metadata</key>
 			<dict>
 				<key>bundle-identifier</key><string>__BUNDLE_ID__</string>
-				<key>bundle-version</key><string>1.4</string>
+				<key>bundle-version</key><string>1.5</string>
 				<key>kind</key><string>software</string>
 				<key>title</key><string>Diafon</string>
 			</dict>
